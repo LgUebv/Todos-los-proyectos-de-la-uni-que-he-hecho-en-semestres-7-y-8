@@ -1,0 +1,295 @@
+APUNTES RAD
+
+User::create(["name"=>"admin", "email"=>"pepin@gmail.com", "password"=>Hash::make("1234")]);
+
+php artisan tinker
+composer require laravel/jetstream
+php artisan jetstream:install livewire
+php artisan make:livewire Crud/[nombrecrud]
+
+
+action -> proveedores -> RFC, Razon Social, Domiciio, Limite de Credito.
+another action -> Entradas -> Fecha, Producto, Cantidad, Responsable.
+something else -> pedidos -> folio, cliente, RFC, Forma de Pago, Producto, Cantidad, Precio, Subtotal.
+
+Dropdown -> catalogos
+
+
+si da error de VITE, ejecutar "npm install && npm run dev"
+
+
+
+composer require filament/filament:"^5.0"
+php artisan filament:install --panels
+php artisan make:filament-user
+php artisan make:filament-resource user --generate
+
+https://filamentphp.com/docs/5.x/introduction/installation
+
+
+
+BROADCASTING
+
+php artisan install:broadcasting --reverb
+npm install
+npm run build
+npm run dev
+
+php artisan make:event [nombre]
+
+a la class [nombre], ponerle - implements ShouldBroadcastNow
+como no es privado, quitamos private de PrivateChannel
+es private cuando tienes API y quieres privatizar
+
+->layout('Layouts.app');
+
+php artisan reverb:start (aparte del serve)
+php artisan queue:workd
+
+instalar pusher en lugar de reverb
+php artisan install:broadcasting --pusher
+
+actividad, insertar datos, y que al presionar enviar, en otra pantalla muestre los datos de la consulta, utilizando el ORM (all)
+notificacion
+
+
+
+BOOTSTRAP CDN
+siempre va en layouts > app
+
+debajo del fonts.bunny
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+debajo del @stack('modals')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+
+
+
+API
+
+API Restfull
+php artisan install:api
+php artisan make:controller apiController
+
+si necesitas una api para exponer, tiene que crearse en otra carpeta con blades.
+la api debe de existir para siempre, esperando llamada desde cualquier lugar.
+
+return response()->json($variable, 200);  los numeros son respuestas del propio json
+
+
+las rutas de las api se generan en el routes/api.php
+
+Route::apiResource('clientes', apiController::class); asi van las rutas de api
+
+php artisan make:model proveedores -mcr --api
+
+
+
+
+PROYECTO
+
+entrar al tinker desde el contenedor
+docker exec -it marketflow_app php artisan tinker
+
+crear usuarios
+$u1 = \App\Models\User::create(['name'=>'Comprador Test','email'=>'comprador@test.com','password'=>bcrypt('password')])->assignRole('comprador');
+$u2 = \App\Models\User::create(['name'=>'Vendedor Test','email'=>'vendedor@test.com','password'=>bcrypt('password')])->assignRole('vendedor');
+$u3 = \App\Models\User::create(['name'=>'Admin MarketFlow','email'=>'admin@test.com','password'=>bcrypt('password')])->assignRole('admin');
+
+
+start command para railway marketflow
+/bin/bash -c 'a2dismod mpm_event mpm_worker 2>/dev/null; a2enmod mpm_prefork; sed -i "s/Listen 80/Listen $PORT/g" /etc/apache2/ports.conf && sed -i "s/:80>/:$PORT>/g" /etc/apache2/sites-available/*.conf && php artisan storage:link && php artisan migrate --force && php artisan db:seed --class=RolesYPermisosSeeder --force; apache2-foreground'
+
+
+
+credencial del administrador de marketflow
+$u = \App\Models\User::create(['name'=>'Admin MarketFlow','email'=>'admin@marketflow.com','password'=>bcrypt('Mantecas13'),'email_verified_at'=>now()])->assignRole('admin');docker exec -it marketflow_app php artisan db:seed --class=RolesYPermisosSeeder
+
+
+
+
+
+
+
+
+
+
+
+
+
+Por si vuelve a petar:
+Problemas del Dockerfile:
+
+El COPY . . iba después del composer install, entonces artisan no existía cuando Composer intentaba correr package:discover
+El MPM de Apache estaba duplicado (mpm_event y mpm_prefork al mismo tiempo)
+El $PORT de Railway no se expandía porque el CMD usaba comillas incorrectas
+
+Problemas de configuración de Railway:
+
+El puerto estaba hardcodeado en 80 en las variables
+El APP_URL apuntaba a un dominio diferente al real
+SESSION_DRIVER estaba en cookie cuando necesitaba database
+Faltaba SANCTUM_STATEFUL_DOMAINS y SESSION_DOMAIN
+
+Problemas de Laravel/Livewire:
+
+Laravel generaba URLs con http:// en vez de https:// → necesitó forceScheme
+Livewire no confiaba en el proxy de Railway → necesitó trustProxies
+Faltaba el import de Route en el AppServiceProvider
+El config/livewire.php no existía en el repo
+
+Variables de Railway obligatorias:
+APP_ENV=production
+APP_DEBUG=true (cambiar a false antes de presentar)
+APP_KEY=base64:...
+APP_URL=https://tu-dominio.up.railway.app
+ASSET_URL=https://tu-dominio.up.railway.app
+SANCTUM_STATEFUL_DOMAINS=tu-dominio.up.railway.app
+SESSION_DOMAIN=tu-dominio.up.railway.app
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+
+
+Start command definitivo para railway:
+/bin/bash -c 'a2dismod mpm_event mpm_worker 2>/dev/null; a2enmod mpm_prefork; sed -i "s/Listen 80/Listen $PORT/g" /etc/apache2/ports.conf && sed -i "s/:80>/:$PORT>/g" /etc/apache2/sites-available/*.conf && php artisan storage:link && php artisan migrate --force; php artisan livewire:publish --config; chmod -R 777 /tmp; chmod -R 777 /var/www/html/storage/app/public; mkdir -p /var/www/html/storage/app/tmp && chmod -R 777 /var/www/html/storage/app/tmp; apache2-foreground'
+
+
+Start command definitivo para render:
+
+
+En AppServiceProvider.php:
+
+URL::forceScheme('https') en producción
+trustProxies(at: '*')
+setUpdateRoute y setScriptRoute de Livewire con middleware web
+
+En bootstrap/app.php:
+
+trustProxies(at: '*')
+
+
+
+
+
+
+#!/bin/bash
+
+echo "Iniciando toda la configuración del proyecto.........."
+
+# Aqui lo que se hace es que copia el .env para todo el
+# cotorreo de las variables de entorno para la base de datos
+
+echo "Creando los archivos .env"
+if [ ! -f .env ]; then cp .env.example .env; fi
+
+echo "Levantando los contenedores (esto puede tardar pa que no se desesperen)........"
+docker compose up -d --build
+
+echo "Instalando dependencias de Composer......."
+docker exec marketflow_app composer install
+
+echo "Generando llave de seguridad de laravel......."
+docker exec marketflow_app php artisan key:generate
+
+echo "Cambiando los permisos....."
+
+docker exec marketflow_app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+docker exec marketflow_app chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+
+
+echo "Hay que esperar por que le da ansiedad....."
+sleep 20
+
+echo "Ejecutando las migraciones......."
+docker exec marketflow_app php artisan migrate
+
+echo "Y listoooooooooo"
+echo "Revisa que todo haya funcionado entrando a: "
+echo "Aplicación: http://localhost:8080"
+
+# docker exec -it marketflow_container chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# docker exec -it marketflow_container chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+
+# Comando para poder correr y compilar la parte de las vistas de Jetstream
+# docker exec -it marketflow_app npm run build
+
+# Comando para ejecutar el seeder y reiniciar toda la base de datos
+# docker exec -it marketflow_app php artisan migrate:fresh --seed
+
+# Comando para ejecutar el seeder de roles y permisos
+# docker exec -it marketflow_app php artisan db:seed --class=RolesYPermisosSeeder
+
+# Comando para cuando de algún tipo de error al momento de guardar algun archivo y te pida ser administrador
+# sudo chown -R $USER:$USER .
+
+# En dado caso que haya fallado algo pongan este comando:
+# docker compose down -v --rmi all
+# Borra todo lo que se hizo con el docker compose es como el botón de panico
+
+# Para limpiar la cache de las vistas y la cache general de laravel.
+# docker exec -it marketflow_app php artisan view:clear
+# docker exec -it marketflow_app php artisan cache:clear
+
+
+
+
+
+
+
+
+# Base + sistema
+FROM php:8.4-apache
+
+# Dependencias del sistema
+RUN apt-get update && apt-get install -y \
+    git curl libpng-dev libonig-dev \
+    libxml2-dev zip unzip libzip-dev \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Extensiones PHP
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+
+# Node.js 20
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs
+
+# Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Apache
+ENV APACHE_DOCUMENT_ROOT /var/www/html/public
+
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+        /etc/apache2/sites-available/*.conf \
+    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' \
+        /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
+    && a2enmod rewrite headers
+
+WORKDIR /var/www/html
+
+# Todo el código primero (artisan ya está presente)
+COPY . .
+
+# Dependencias PHP
+RUN composer install --no-interaction --optimize-autoloader --no-dev
+
+# Assets de Node
+RUN npm ci && npm run build
+
+# Permisos
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 775 /var/www/html/storage \
+    && chmod -R 775 /var/www/html/bootstrap/cache
+
+    # Permisos
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 775 /var/www/html/storage \
+    && chmod -R 775 /var/www/html/bootstrap/cache
+
+# Fix MPM
+RUN a2dismod mpm_event mpm_worker 2>/dev/null; a2enmod mpm_prefork
+
+EXPOSE 80
+
+

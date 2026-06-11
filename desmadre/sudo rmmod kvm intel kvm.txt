@@ -1,0 +1,49 @@
+sudo rmmod kvm_intel kvm     	-   para usar virtualbox cada que tira error de kvm
+sudo docker run -it alpine sh	-   para entrar a la consola de docker.
+
+
+ls -ls     -     Listar archivos con informacion de los mismos.
+ls -a      -     Lista todos los archivos incluyendo los ocultos.
+pwd        -     Saber la ruta en la que estoy.
+cd [nombre o ..] - Moverse entre carpetas.
+cd --      -     Regresa a la carpeta donde se abrio la terminal.
+cd ./      -     Entra a la carpeta destino sin importar las anteriores carpetas.
+file [archivo]  -  Da informacion de dicho archivo.
+mkdir [nombre]  -  Crea una nueva carpeta.
+rm [nombre]     -  Borra el archivo.
+rm -i [nombre]  -  Pregunta si quieres borrar el archivo.
+rm -r [nombre]  -  Borra el directorio con su contenido.
+rm -rf [nombre] -  Forza el borrado.
+mv [nombre a mover] [destino]  -  Mueve el archivo.
+head [nombre]  -  Muestra las primeras 10 lineas del cont. del archivo.
+head -n [No.] [nombre]  -  Muestra las N cantidad de lineas del cont. del archivo.
+tail [nombre]   -  Muestra las ultimas 10 lineas
+tail -n [No.] [nombre]  -  Muestra las ultimas N cantidad de lineas del cont. del archivo.
+cat [nombre]   -  Muestra todas las lineas del cont de un archivo
+less [nombre]  -  Muestra para modificar el cont. del archivo
+	dentro de less, /[palabra] para buscar palabras en dicho archivo.
+alias [alias]="[comando]" -  crear alias para distintos comandos.
+man [comando]  -  muestra la informacion sobre dicho comando.
+ls *.[extension]  -  muestra todos los archivos con dicha extension sin importar el nombre.
+cat > [nombre]  -  escribir o editar dentro del archivo.
+
+
+
+GIT
+git init
+git status
+git add
+git commit -m
+git log							-	Ver todos los commits y su info
+git log --stat  					-	Ver todos los commits y los cambios.
+git diff						-	Mostrara las diferencias entre los archivos (cambios).
+git diff [nombre]					-	Mostrara las diferencias del archivo en especifico
+git diff staged						-	Mostrara informacion de todo lo que se va a crear.
+git restore --staged [nombre]				-	Regresara un archivo del add
+git restore [nombre]					-	Regresara todos los cambios reales del archivo (borrara los cambios nuevos).
+git log --stat --oneline				-	Muestra la informacion del log --stat de forma mas resumida.
+git diff [1 commit] [2 commit]				-	Muestra la diferencia entre los 2 commits puestos.
+git diff [1 commit]:[archivo] [2 commit]:[archivo]	-	Muestra la diferencia del archivo especificado entre los 2 commits puestos.
+git log --all --graph --oneline --stat			-	Muestra en una linea la info de las inserciones, el --graph intenta hacer un grafico
+ol9.0
+

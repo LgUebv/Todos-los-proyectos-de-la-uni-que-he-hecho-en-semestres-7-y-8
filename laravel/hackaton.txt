@@ -1,0 +1,10 @@
+hackaton
+
+una sola pagina
+
+base de datos
+
+contador el cual deendiendo del tiempo asignado, iniciara al marcar como iniciada la tarea.
+dicho contador al detectar que el tiempo es mayor a la hora, que divida el tiempo con descansos de 5-10m
+
+

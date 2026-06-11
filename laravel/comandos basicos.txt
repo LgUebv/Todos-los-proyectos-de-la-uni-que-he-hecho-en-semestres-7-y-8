@@ -1,0 +1,11 @@
+comandos basicos:
+
+docker compose up -d (levanta la base de datos de postgre)
+
+pega esto en el .ENV
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=ProyectoHerramienta
+DB_USERNAME=admin
+DB_PASSWORD=123456789

@@ -1,0 +1,13 @@
+fork: Es una copia completa de un repositorio ajeno que se guarda en TU cuenta de GitHub. Puedes modificar tu fork sin afectar el repo original.
+
+Clone: Es descargar un repositorio de github a tu computadora local para poder trabajar con el.
+
+Branch: Es una linea paralela de desarrollo. Creas una rama para trabajar en una funcionalidad sin afectar la rama principal.
+
+Pull Request: Es una solicitud formal para que el dueño del repo original revise tus cambios y los integre (merge) a su proyecto.
+
+Upstream: Se refiere al repo original del que hiciste fork. Tu fork es el origin.
+
+Code Review: Es el proceso donde otro desarrollador revisa tu codigo antes de aceptarlo. Es una practica fundamental en DevOps.
+
+

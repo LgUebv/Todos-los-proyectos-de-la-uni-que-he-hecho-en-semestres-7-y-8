@@ -1,0 +1,5 @@
+productos, clientes, proveedores.
+
+vamos a hcaer crud de tienda.
+
+

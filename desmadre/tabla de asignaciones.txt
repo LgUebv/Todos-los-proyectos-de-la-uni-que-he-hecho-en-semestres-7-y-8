@@ -1,0 +1,15 @@
+tabla de asignaciones necesita el tema de turnos
+
+la tabla turnos no se usara\
+
+probablemente cree un sistema para los turnos (8hrs) para el tema de entradas, salidas, tolerancia de asistencia (10 minutos)
+
+cada usuario tendra sus campos de si llego a tiempo, tarde o falto. (importante para el dashboard de empleados) 
+
+el sistema calculara automaticamente el tema de asistencias, faltas o retardos.
+
+
+
+
+
+
